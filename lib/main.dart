@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'api.dart';
+import 'push.dart';
 import 'screens.dart';
 import 'staff.dart';
 import 'theme.dart';
@@ -11,6 +12,8 @@ final localeNotifier = ValueNotifier<Locale>(const Locale('ar'));
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Api.init();
+  await Push.init();
+  if (Api.loggedIn) Push.register();
   runApp(const ParentsApp());
 }
 

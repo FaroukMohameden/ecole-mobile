@@ -2,15 +2,23 @@ import 'package:flutter/material.dart';
 
 import 'api.dart';
 import 'main.dart';
+import 'push.dart';
 import 'screens_phase2.dart';
 import 'staff.dart';
 import 'theme.dart';
+import 'widgets.dart';
 
 const _tr = <String, Map<String, String>>{
   'title': {'ar': 'المدرسة - الأولياء', 'fr': 'Elmedrassa - Parents'},
-  'email': {'ar': 'البريد الإلكتروني', 'fr': 'E-mail'},
+  'app': {'ar': 'المدرسة', 'fr': 'Elmedrassa'},
+  'appSub': {'ar': 'فضاء الأولياء', 'fr': 'Espace parents'},
+  'portal': {'ar': 'الأولياء والإدارة', 'fr': 'Parents & administration'},
+  'tagline': {'ar': 'تابع مسيرة أبنائك الدراسية بكل سهولة', 'fr': 'Suivez la scolarité de vos enfants, simplement'},
+  'loginTitle': {'ar': 'مرحبًا بك', 'fr': 'Bienvenue'},
+  'loginSub': {'ar': 'سجّل الدخول للمتابعة', 'fr': 'Connectez-vous pour continuer'},
+  'email': {'ar': 'البريد الإلكتروني', 'fr': 'Adresse e-mail'},
   'password': {'ar': 'كلمة المرور', 'fr': 'Mot de passe'},
-  'login': {'ar': 'دخول', 'fr': 'Connexion'},
+  'login': {'ar': 'دخول', 'fr': 'Se connecter'},
   'badLogin': {'ar': 'بيانات الدخول غير صحيحة', 'fr': 'Identifiants incorrects'},
   'forbidden': {'ar': 'هذا الحساب ليس حساب ولي أمر', 'fr': "Ce compte n'est pas un compte parent"},
   'neterr': {'ar': 'تعذر الاتصال بالخادم', 'fr': 'Serveur injoignable'},
@@ -20,7 +28,9 @@ const _tr = <String, Map<String, String>>{
   'pay': {'ar': 'الأداءات', 'fr': 'Paiements'},
   'avg': {'ar': 'المعدل العام', 'fr': 'Moyenne générale'},
   'none': {'ar': 'لا توجد بيانات', 'fr': 'Aucune donnée'},
-  'logout': {'ar': 'خروج', 'fr': 'Déconnexion'},
+  'logout': {'ar': 'تسجيل الخروج', 'fr': 'Se déconnecter'},
+  'confirmLogout': {'ar': 'هل تريد تسجيل الخروج؟', 'fr': 'Voulez-vous vous déconnecter ?'},
+  'cancel': {'ar': 'إلغاء', 'fr': 'Annuler'},
   'retry': {'ar': 'إعادة المحاولة', 'fr': 'Réessayer'},
   'unjust': {'ar': 'غير مبررة', 'fr': 'non justifiées'},
   'paid': {'ar': 'المدفوع', 'fr': 'Payé'},
@@ -34,21 +44,77 @@ const _tr = <String, Map<String, String>>{
   'OBSERVATION': {'ar': 'ملاحظة', 'fr': 'Observation'},
   'AVERTISSEMENT': {'ar': 'تنبيه', 'fr': 'Avertissement'},
   'nokids': {'ar': 'لا يوجد أبناء مسجلون', 'fr': 'Aucun enfant rattaché'},
+  'evals': {'ar': 'التقييمات', 'fr': 'Évaluations'},
+  'nEvals': {'ar': 'تقييم', 'fr': 'évaluations'},
+  'best': {'ar': 'أفضل نقطة', 'fr': 'Meilleure note'},
+  'absTotal': {'ar': 'المجموع', 'fr': 'Total'},
+  'unjustCap': {'ar': 'غير مبررة', 'fr': 'Non justifiées'},
+  'justified': {'ar': 'مبررة', 'fr': 'Justifiées'},
+  'absent': {'ar': 'غائب', 'fr': 'Absent'},
+  'RETARD': {'ar': 'تأخر', 'fr': 'Retard'},
+  'ABSENCE': {'ar': 'غياب', 'fr': 'Absence'},
+  'JOURNEE': {'ar': 'يوم كامل', 'fr': 'Journée'},
+  'MATIN': {'ar': 'صباحًا', 'fr': 'Matin'},
+  'APRES_MIDI': {'ar': 'مساءً', 'fr': 'Après-midi'},
+  'DEVOIR': {'ar': 'فرض', 'fr': 'Devoir'},
+  'COMPOSITION': {'ar': 'اختبار', 'fr': 'Composition'},
+  'INTERROGATION': {'ar': 'استجواب', 'fr': 'Interrogation'},
+  'LUN': {'ar': 'الاثنين', 'fr': 'Lundi'},
+  'MAR': {'ar': 'الثلاثاء', 'fr': 'Mardi'},
+  'MER': {'ar': 'الأربعاء', 'fr': 'Mercredi'},
+  'JEU': {'ar': 'الخميس', 'fr': 'Jeudi'},
+  'VEN': {'ar': 'الجمعة', 'fr': 'Vendredi'},
+  'SAM': {'ar': 'السبت', 'fr': 'Samedi'},
+  'DIM': {'ar': 'الأحد', 'fr': 'Dimanche'},
+  'payRate': {'ar': 'نسبة السداد', 'fr': 'Taux de règlement'},
+  'receipts': {'ar': 'الوصولات', 'fr': 'Reçus'},
+  'language': {'ar': 'اللغة', 'fr': 'Langue'},
+  'account': {'ar': 'الحساب', 'fr': 'Compte'},
+  'services': {'ar': 'الخدمات', 'fr': 'Services'},
+  'edtHint': {'ar': 'حصص الأسبوع', 'fr': 'Séances de la semaine'},
+  'payHint': {'ar': 'الرسوم والوصولات', 'fr': 'Frais et reçus'},
+  'hello': {'ar': 'مرحبًا', 'fr': 'Bonjour'},
+  'noNews': {'ar': 'لا توجد أخبار حاليًا', 'fr': 'Aucune actualité pour le moment'},
+  'noNotes': {'ar': 'لا توجد نقاط بعد', 'fr': 'Aucune note pour le moment'},
+  'noRemarks': {'ar': 'لا توجد ملاحظات', 'fr': 'Aucune remarque'},
+  'noAbs': {'ar': 'لا غياب مسجل، أحسنتم!', 'fr': 'Aucune absence, bravo !'},
+  'noNotifs': {'ar': 'لا توجد إشعارات', 'fr': 'Aucune notification'},
 };
 
-String t(BuildContext c, String k) =>
-    _tr[k]![Localizations.localeOf(c).languageCode] ?? k;
+String t(BuildContext c, String k) => _tr[k]![Localizations.localeOf(c).languageCode] ?? k;
 bool isAr(BuildContext c) => Localizations.localeOf(c).languageCode == 'ar';
 
-Widget _langButton() => ValueListenableBuilder<Locale>(
-      valueListenable: localeNotifier,
-      builder: (_, l, __) => TextButton(
-        style: TextButton.styleFrom(foregroundColor: Colors.white),
-        onPressed: () => localeNotifier.value =
-            l.languageCode == 'ar' ? const Locale('fr') : const Locale('ar'),
-        child: Text(l.languageCode == 'ar' ? 'FR' : 'عربي'),
-      ),
-    );
+void toggleLang(BuildContext c) =>
+    localeNotifier.value = isAr(c) ? const Locale('fr') : const Locale('ar');
+
+Widget langButton(BuildContext c) => GlassButton(text: isAr(c) ? 'FR' : 'عربي', onTap: () => toggleLang(c));
+
+Future<void> confirmLogout(BuildContext context) async {
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (c) => AlertDialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+      icon: const Center(child: IconBadge(Icons.logout_rounded, color: Em.danger, size: 56)),
+      content: Text(t(c, 'confirmLogout'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 16)),
+      actionsAlignment: MainAxisAlignment.center,
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(c, false), child: Text(t(c, 'cancel'))),
+        FilledButton(
+          style: FilledButton.styleFrom(backgroundColor: Em.danger, minimumSize: const Size(130, 44)),
+          onPressed: () => Navigator.pop(c, true),
+          child: Text(t(c, 'logout')),
+        ),
+      ],
+    ),
+  );
+  if (ok != true) return;
+  await Api.logout();
+  if (!context.mounted) return;
+  Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const LoginScreen()), (_) => false);
+}
+
+// ───────────────────────── Connexion ─────────────────────────
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -60,18 +126,20 @@ class _LoginScreenState extends State<LoginScreen> {
   final _email = TextEditingController();
   final _pass = TextEditingController();
   bool _busy = false;
+  bool _hide = true;
   String? _error;
 
   Future<void> _submit() async {
+    FocusScope.of(context).unfocus();
     setState(() {
       _busy = true;
       _error = null;
     });
     try {
       await Api.login(_email.text.trim(), _pass.text);
+      Push.register();
       if (!mounted) return;
-      Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (_) => homeForRole()));
+      Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => homeForRole()));
     } on ApiException {
       setState(() => _error = t(context, 'badLogin'));
     } catch (_) {
@@ -84,51 +152,158 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(t(context, 'title')), actions: [_langButton()]),
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 420),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              const Icon(Icons.school, size: 64, color: Em.primary),
-              const SizedBox(height: 24),
-              TextField(
-                controller: _email,
-                keyboardType: TextInputType.emailAddress,
-                textDirection: TextDirection.ltr,
-                decoration: InputDecoration(labelText: t(context, 'email')),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _pass,
-                obscureText: true,
-                textDirection: TextDirection.ltr,
-                decoration: InputDecoration(labelText: t(context, 'password')),
-                onSubmitted: (_) => _submit(),
-              ),
-              if (_error != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 12),
-                  child: Text(_error!, style: const TextStyle(color: Em.danger)),
+      backgroundColor: Em.dark,
+      body: Container(
+        decoration: const BoxDecoration(gradient: Em.heroGradient),
+        child: CustomPaint(
+          painter: StarPatternPainter(alpha: .08, anchor: const Offset(.5, .2)),
+          child: SafeArea(
+            bottom: false,
+            child: LayoutBuilder(
+              builder: (context, cons) => SingleChildScrollView(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: cons.maxHeight),
+                  child: IntrinsicHeight(
+                  child: Column(children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                      child: Align(alignment: AlignmentDirectional.centerEnd, child: langButton(context)),
+                    ),
+                    const SizedBox(height: 18),
+                    Reveal(
+                      child: Column(children: [
+                        Container(
+                          width: 132,
+                          height: 132,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: RadialGradient(colors: [
+                              Colors.white.withValues(alpha: .22),
+                              Colors.white.withValues(alpha: .0),
+                            ]),
+                          ),
+                          child: Container(
+                            width: 104,
+                            height: 104,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(32),
+                              gradient: const LinearGradient(
+                                  begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Em.light, Em.dark]),
+                              border: Border.all(color: Colors.white.withValues(alpha: .35), width: 1.5),
+                              boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 26, offset: Offset(0, 12))],
+                            ),
+                            child: const BrandMark(size: 66),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Text(t(context, 'app'),
+                            style: const TextStyle(fontSize: 38, fontWeight: FontWeight.w800, color: Colors.white, height: 1.1)),
+                        const SizedBox(height: 8),
+                        Pill(t(context, 'portal'), onDark: true, icon: Icons.family_restroom_rounded),
+                        const SizedBox(height: 14),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 40),
+                          child: Text(t(context, 'tagline'),
+                              textAlign: TextAlign.center,
+                              style: TextStyle(fontSize: 15, color: Colors.white.withValues(alpha: .85), height: 1.5)),
+                        ),
+                      ]),
+                    ),
+                    const SizedBox(height: 28),
+                    Expanded(
+                      child: Reveal(
+                      index: 3,
+                      child: Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
+                        decoration: const BoxDecoration(
+                          color: Em.bg,
+                          borderRadius: BorderRadius.vertical(top: Radius.circular(34)),
+                        ),
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text(t(context, 'loginTitle'),
+                              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: Em.ink)),
+                          const SizedBox(height: 4),
+                          Text(t(context, 'loginSub'), style: const TextStyle(color: Em.ink3, fontSize: 14)),
+                          const SizedBox(height: 22),
+                          TextField(
+                            controller: _email,
+                            keyboardType: TextInputType.emailAddress,
+                            textDirection: TextDirection.ltr,
+                            textInputAction: TextInputAction.next,
+                            decoration: InputDecoration(
+                                labelText: t(context, 'email'), prefixIcon: const Icon(Icons.mail_outline_rounded)),
+                          ),
+                          const SizedBox(height: 14),
+                          TextField(
+                            controller: _pass,
+                            obscureText: _hide,
+                            textDirection: TextDirection.ltr,
+                            decoration: InputDecoration(
+                              labelText: t(context, 'password'),
+                              prefixIcon: const Icon(Icons.lock_outline_rounded),
+                              suffixIcon: IconButton(
+                                icon: Icon(_hide ? Icons.visibility_off_outlined : Icons.visibility_outlined),
+                                onPressed: () => setState(() => _hide = !_hide),
+                              ),
+                            ),
+                            onSubmitted: (_) => _submit(),
+                          ),
+                          AnimatedSize(
+                            duration: const Duration(milliseconds: 200),
+                            child: _error == null
+                                ? const SizedBox(width: double.infinity)
+                                : Container(
+                                    width: double.infinity,
+                                    margin: const EdgeInsets.only(top: 14),
+                                    padding: const EdgeInsets.all(12),
+                                    decoration: BoxDecoration(color: Em.danger50, borderRadius: BorderRadius.circular(12)),
+                                    child: Row(children: [
+                                      const Icon(Icons.error_outline_rounded, color: Em.danger, size: 20),
+                                      const SizedBox(width: 8),
+                                      Expanded(child: Text(_error!, style: const TextStyle(color: Em.danger, fontWeight: FontWeight.w600))),
+                                    ]),
+                                  ),
+                          ),
+                          const SizedBox(height: 22),
+                          FilledButton(
+                            onPressed: _busy ? null : _submit,
+                            child: _busy
+                                ? const SizedBox(
+                                    height: 22, width: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white))
+                                : Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                                    Text(t(context, 'login')),
+                                    const SizedBox(width: 8),
+                                    Icon(isAr(context) ? Icons.arrow_back_rounded : Icons.arrow_forward_rounded, size: 20),
+                                  ]),
+                          ),
+                          const SizedBox(height: 22),
+                          Center(
+                            child: Row(mainAxisSize: MainAxisSize.min, children: [
+                              const BrandMark(size: 18, color: Em.primary),
+                              const SizedBox(width: 8),
+                              Text('Elmedrassa', style: TextStyle(color: Em.ink3.withValues(alpha: .9), fontWeight: FontWeight.w700)),
+                            ]),
+                          ),
+                        ]),
+                      ),
+                    ),
+                    ),
+                  ]),
+                  ),
                 ),
-              const SizedBox(height: 20),
-              FilledButton(
-                onPressed: _busy ? null : _submit,
-                child: _busy
-                    ? const SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                    : Text(t(context, 'login')),
               ),
-            ]),
+            ),
           ),
         ),
       ),
     );
   }
 }
+
+// ───────────────────────── Accueil parent ─────────────────────────
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -175,8 +350,95 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _toLogin() {
     if (!mounted) return;
-    Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const LoginScreen()));
+    Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const LoginScreen()));
+  }
+
+  String _name(Map k, bool ar) => (ar ? k['nomCompletAr'] : k['nomCompletFr']) ?? '';
+
+  Widget _header(BuildContext context, bool ar) {
+    final kids = _kids;
+    final k = (kids != null && kids.isNotEmpty) ? kids[_kid] as Map<String, dynamic> : null;
+    return HeroHeader(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(18, 10, 18, 20),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            const BrandMark(size: 34),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(t(context, 'app'),
+                    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white, height: 1.1)),
+                Text(t(context, 'appSub'),
+                    style: TextStyle(fontSize: 12, color: Colors.white.withValues(alpha: .75), height: 1.2)),
+              ]),
+            ),
+            langButton(context),
+            const SizedBox(width: 8),
+            GlassButton(
+              icon: Icons.notifications_none_rounded,
+              badge: _unread,
+              onTap: () async {
+                await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const NotificationsScreen()));
+                _loadBadge();
+              },
+            ),
+          ]),
+          if (kids != null && kids.length > 1) ...[
+            const SizedBox(height: 16),
+            SizedBox(
+              height: 44,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                children: [
+                  for (var i = 0; i < kids.length; i++)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(end: 8),
+                      child: GestureDetector(
+                        onTap: () => setState(() => _kid = i),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 220),
+                          padding: const EdgeInsetsDirectional.fromSTEB(6, 6, 14, 6),
+                          decoration: BoxDecoration(
+                            color: i == _kid ? Colors.white : Colors.white.withValues(alpha: .14),
+                            borderRadius: BorderRadius.circular(22),
+                            border: Border.all(color: Colors.white.withValues(alpha: i == _kid ? 1 : .22)),
+                          ),
+                          child: Row(children: [
+                            Avatar(_name(kids[i], ar), size: 30),
+                            const SizedBox(width: 8),
+                            Text(_name(kids[i], ar).split(' ').first,
+                                style: TextStyle(
+                                    fontWeight: FontWeight.w700, color: i == _kid ? Em.deep : Colors.white)),
+                          ]),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+          if (k != null) ...[
+            const SizedBox(height: 18),
+            Row(children: [
+              Avatar(_name(k, ar), size: 60, ring: true),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(_name(k, ar),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white, height: 1.2)),
+                  const SizedBox(height: 6),
+                  if ((ar ? k['classeAr'] : k['classeFr']) != null)
+                    Pill((ar ? k['classeAr'] : k['classeFr']) as String, onDark: true, icon: Icons.school_rounded),
+                ]),
+              ),
+            ]),
+          ],
+        ]),
+      ),
+    );
   }
 
   @override
@@ -185,105 +447,55 @@ class _HomeScreenState extends State<HomeScreen> {
     final kids = _kids;
     Widget body;
     if (_error != null) {
-      body = Center(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text(t(context, _error!)),
-          TextButton(onPressed: _load, child: Text(t(context, 'retry'))),
-        ]),
-      );
+      body = ErrorView(text: t(context, _error!), retry: t(context, 'retry'), onRetry: _load);
     } else if (kids == null) {
-      body = const Center(child: CircularProgressIndicator());
+      body = const SkeletonList();
     } else if (kids.isEmpty) {
-      body = Center(child: Text(t(context, 'nokids')));
+      body = EmptyView(icon: Icons.child_care_rounded, text: t(context, 'nokids'));
     } else {
-      final k = kids[_kid] as Map<String, dynamic>;
-      final id = k['id'];
-      body = Column(children: [
-        if (kids.length > 1)
-          SizedBox(
-            height: 56,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              children: [
-                for (var i = 0; i < kids.length; i++)
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(end: 8),
-                    child: ChoiceChip(
-                      label: Text(ar ? kids[i]['nomCompletAr'] : kids[i]['nomCompletFr']),
-                      selected: i == _kid,
-                      onSelected: (_) => setState(() => _kid = i),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ListTile(
-          title: Text(ar ? k['nomCompletAr'] : k['nomCompletFr'],
-              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 18)),
-          subtitle: Text((ar ? k['classeAr'] : k['classeFr']) ?? ''),
+      final id = (kids[_kid] as Map)['id'];
+      body = AnimatedSwitcher(
+        duration: const Duration(milliseconds: 260),
+        child: KeyedSubtree(
+          key: ValueKey('$id-$_tab'),
+          child: switch (_tab) {
+            0 => const NewsTab(),
+            1 => NotesTab(id: id),
+            2 => RemarquesTab(id: id),
+            3 => AbsencesTab(id: id),
+            _ => MoreTab(id: id),
+          },
         ),
-        Expanded(
-          child: KeyedSubtree(
-            key: ValueKey('$id-$_tab'),
-            child: switch (_tab) {
-              0 => const NewsTab(),
-              1 => NotesTab(id: id),
-              2 => RemarquesTab(id: id),
-              3 => AbsencesTab(id: id),
-              _ => MoreTab(id: id),
-            },
-          ),
-        ),
-      ]);
+      );
     }
 
     return Scaffold(
-      appBar: AppBar(title: Text(t(context, 'title')), actions: [
-        _langButton(),
-        IconButton(
-          tooltip: t(context, 'notifs'),
-          icon: Badge(
-            isLabelVisible: _unread > 0,
-            label: Text('$_unread'),
-            child: const Icon(Icons.notifications_outlined),
-          ),
-          onPressed: () async {
-            await Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const NotificationsScreen()));
-            _loadBadge();
-          },
-        ),
-        IconButton(
-          tooltip: t(context, 'logout'),
-          icon: const Icon(Icons.logout),
-          onPressed: () async {
-            await Api.logout();
-            _toLogin();
-          },
-        ),
+      body: Column(children: [
+        _header(context, ar),
+        Expanded(child: body),
       ]),
-      body: body,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _tab,
-        onDestinationSelected: (i) => setState(() => _tab = i),
-        destinations: [
-          NavigationDestination(icon: const Icon(Icons.campaign_outlined), label: t(context, 'news')),
-          NavigationDestination(icon: const Icon(Icons.grade_outlined), label: t(context, 'notes')),
-          NavigationDestination(icon: const Icon(Icons.rate_review_outlined), label: t(context, 'remarks')),
-          NavigationDestination(icon: const Icon(Icons.event_busy_outlined), label: t(context, 'absences')),
-          NavigationDestination(icon: const Icon(Icons.more_horiz), label: t(context, 'more')),
+      bottomNavigationBar: FloatNav(
+        index: _tab,
+        onTap: (i) => setState(() => _tab = i),
+        items: [
+          NavItem(Icons.campaign_outlined, Icons.campaign_rounded, t(context, 'news')),
+          NavItem(Icons.grade_outlined, Icons.grade_rounded, t(context, 'notes')),
+          NavItem(Icons.rate_review_outlined, Icons.rate_review_rounded, t(context, 'remarks')),
+          NavItem(Icons.event_busy_outlined, Icons.event_busy_rounded, t(context, 'absences')),
+          NavItem(Icons.grid_view_outlined, Icons.grid_view_rounded, t(context, 'more')),
         ],
       ),
     );
   }
 }
 
+// ───────────────────────── Briques communes ─────────────────────────
+
 /// Charge une ressource puis construit le contenu.
 class Loader extends StatefulWidget {
   final String path;
   final Widget Function(BuildContext, dynamic) builder;
-  const Loader(this.path, this.builder);
+  const Loader(this.path, this.builder, {super.key});
   @override
   State<Loader> createState() => _LoaderState();
 }
@@ -295,24 +507,37 @@ class _LoaderState extends State<Loader> {
     return FutureBuilder(
       future: _f,
       builder: (c, s) {
-        if (s.connectionState != ConnectionState.done) {
-          return const Center(child: CircularProgressIndicator());
-        }
+        if (s.connectionState != ConnectionState.done) return const SkeletonList();
         if (s.hasError) {
-          return Center(
-            child: TextButton(
-              onPressed: () => setState(() => _f = Api.get(widget.path)),
-              child: Text(t(c, 'retry')),
-            ),
-          );
+          return ErrorView(
+              text: t(c, 'neterr'), retry: t(c, 'retry'), onRetry: () => setState(() => _f = Api.get(widget.path)));
         }
-        return widget.builder(c, s.data);
+        return RefreshIndicator(
+          color: Em.primary,
+          onRefresh: () async {
+            setState(() => _f = Api.get(widget.path));
+            await _f;
+          },
+          child: widget.builder(c, s.data),
+        );
       },
     );
   }
 }
 
-Widget emptyState(BuildContext c) => Center(child: Text(t(c, 'none')));
+Widget emptyState(BuildContext c, [IconData icon = Icons.inbox_rounded, String? key]) =>
+    EmptyView(icon: icon, text: t(c, key ?? 'none'));
+
+const listPadding = EdgeInsets.fromLTRB(16, 14, 16, 24);
+
+double? numOf(dynamic v) => v == null ? null : double.tryParse('$v');
+
+String fmt(double v) {
+  final s = v.toStringAsFixed(2);
+  return s.replaceFirst(RegExp(r'\.?0+$'), '');
+}
+
+// ───────────────────────── Notes ─────────────────────────
 
 class NotesTab extends StatelessWidget {
   final int id;
@@ -321,32 +546,90 @@ class NotesTab extends StatelessWidget {
   Widget build(BuildContext context) => Loader('/api/parent/enfants/$id/notes/', (c, d) {
         final ar = isAr(c);
         final notes = d['notes'] as List;
-        if (notes.isEmpty) return emptyState(c);
-        return ListView(padding: const EdgeInsets.all(12), children: [
-          Card(
-            color: Em.primary50,
-            child: ListTile(
-              title: Text(t(c, 'avg')),
-              trailing: Text('${d['moyenneGenerale'] ?? '-'} / 20',
-                  style: const TextStyle(
-                      fontSize: 20, fontWeight: FontWeight.bold, color: Em.primary)),
+        if (notes.isEmpty) return ListView(children: [SizedBox(height: 380, child: emptyState(c, Icons.grade_outlined, 'noNotes'))]);
+        final avg = numOf(d['moyenneGenerale']);
+        double? best;
+        for (final n in notes) {
+          final v = numOf(n['valeur']), b = numOf(n['bareme']);
+          if (n['absent'] != true && v != null && b != null && b > 0) {
+            final r = v / b * 20;
+            if (best == null || r > best) best = r;
+          }
+        }
+        final col = avg == null ? Em.ink3 : scoreColor(avg / 20);
+        return ListView(padding: listPadding, children: [
+          Reveal(
+            child: SoftCard(
+              padding: const EdgeInsets.all(18),
+              child: Row(children: [
+                RingGauge(
+                  value: (avg ?? 0) / 20,
+                  color: col,
+                  size: 112,
+                  center: Column(mainAxisSize: MainAxisSize.min, children: [
+                    Text(avg == null ? '-' : fmt(avg),
+                        style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: col, height: 1)),
+                    const Text('/ 20', textDirection: TextDirection.ltr, style: TextStyle(fontSize: 12, color: Em.ink3)),
+                  ]),
+                ),
+                const SizedBox(width: 18),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(t(c, 'avg'), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Em.ink)),
+                    const SizedBox(height: 10),
+                    Wrap(spacing: 6, runSpacing: 6, children: [
+                      Pill('${notes.length} ${t(c, 'nEvals')}', color: Em.info, icon: Icons.assignment_outlined),
+                      if (best != null)
+                        Pill('${t(c, 'best')} ${fmt(best)}', color: Em.success, icon: Icons.emoji_events_outlined),
+                    ]),
+                  ]),
+                ),
+              ]),
             ),
           ),
-          for (final n in notes)
-            Card(
-              child: ListTile(
-                title: Text(ar ? n['matiereAr'] : n['matiereFr']),
-                subtitle: Text('${n['date']}  •  ${n['titre'] != '' ? n['titre'] : n['type']}'
-                    '${(n['observation'] ?? '') != '' ? '\n${n['observation']}' : ''}'),
-                trailing: Text(
-                  n['absent'] == true ? '—' : '${n['valeur'] ?? '-'}/${double.parse(n['bareme']).toStringAsFixed(0)}',
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                ),
-              ),
-            ),
+          SectionTitle(t(c, 'evals')),
+          for (var i = 0; i < notes.length; i++)
+            Reveal(index: i + 1, child: _noteCard(c, notes[i], ar)),
         ]);
       });
+
+  Widget _noteCard(BuildContext c, Map n, bool ar) {
+    final absent = n['absent'] == true;
+    final v = numOf(n['valeur']), b = numOf(n['bareme']) ?? 20;
+    final ratio = (v != null && b > 0) ? v / b : 0.0;
+    final col = absent || v == null ? Em.ink3 : scoreColor(ratio);
+    final label = (n['titre'] ?? '') != '' ? n['titre'] : (_tr[n['type']]?[ar ? 'ar' : 'fr'] ?? n['type']);
+    return SoftCard(
+      accent: col,
+      child: Row(children: [
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(ar ? n['matiereAr'] : n['matiereFr'],
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Em.ink)),
+            const SizedBox(height: 3),
+            Text('$label  •  ${n['date']}', style: const TextStyle(fontSize: 12.5, color: Em.ink3)),
+            if ((n['observation'] ?? '') != '') ...[
+              const SizedBox(height: 6),
+              BidiText('“${n['observation']}”', style: const TextStyle(fontSize: 13, color: Em.ink2, fontStyle: FontStyle.italic)),
+            ],
+            if (!absent && v != null) ...[const SizedBox(height: 10), Bar(ratio, color: col, h: 6)],
+          ]),
+        ),
+        const SizedBox(width: 14),
+        if (absent)
+          Pill(t(c, 'absent'), color: Em.ink3)
+        else
+          Column(mainAxisSize: MainAxisSize.min, children: [
+            Text(v == null ? '-' : fmt(v),
+                style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: col, height: 1)),
+            Text('/${fmt(b)}', textDirection: TextDirection.ltr, style: const TextStyle(fontSize: 12, color: Em.ink3)),
+          ]),
+      ]),
+    );
+  }
 }
+
+// ───────────────────────── Absences ─────────────────────────
 
 class AbsencesTab extends StatelessWidget {
   final int id;
@@ -354,49 +637,113 @@ class AbsencesTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Loader('/api/parent/enfants/$id/absences/', (c, d) {
         final list = d['absences'] as List;
-        if (list.isEmpty) return emptyState(c);
-        return ListView(padding: const EdgeInsets.all(12), children: [
-          Card(
-            child: ListTile(
-              title: Text('${d['total']}  ${t(c, 'absences')}'),
-              subtitle: Text('${d['nonJustifiees']} ${t(c, 'unjust')}'),
-            ),
+        if (list.isEmpty) return ListView(children: [SizedBox(height: 380, child: emptyState(c, Icons.verified_rounded, 'noAbs'))]);
+        final total = d['total'] as int, unj = d['nonJustifiees'] as int;
+        return ListView(padding: listPadding, children: [
+          Reveal(
+            child: Row(children: [
+              Expanded(child: StatTile(icon: Icons.event_busy_rounded, label: t(c, 'absTotal'), value: total, color: Em.primary)),
+              const SizedBox(width: 10),
+              Expanded(child: StatTile(icon: Icons.report_gmailerrorred_rounded, label: t(c, 'unjustCap'), value: unj, color: Em.danger)),
+              const SizedBox(width: 10),
+              Expanded(child: StatTile(icon: Icons.task_alt_rounded, label: t(c, 'justified'), value: total - unj, color: Em.info)),
+            ]),
           ),
-          for (final a in list)
-            Card(
-              child: ListTile(
-                leading: Icon(a['type'] == 'RETARD' ? Icons.schedule : Icons.event_busy,
-                    color: a['justifiee'] == true ? Em.info : Em.danger),
-                title: Text('${a['date']}'),
-                subtitle: Text('${a['moment']}${(a['motif'] ?? '') != '' ? ' • ${a['motif']}' : ''}'),
-              ),
-            ),
+          SectionTitle(t(c, 'absences')),
+          for (var i = 0; i < list.length; i++)
+            Reveal(index: i + 1, child: _absCard(c, list[i])),
         ]);
       });
+
+  Widget _absCard(BuildContext c, Map a) {
+    final late = a['type'] == 'RETARD';
+    final just = a['justifiee'] == true;
+    final col = just ? Em.info : (late ? Em.warning : Em.danger);
+    final ar = isAr(c);
+    return SoftCard(
+      accent: col,
+      child: Row(children: [
+        IconBadge(late ? Icons.schedule_rounded : Icons.event_busy_rounded, color: col),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('${a['date']}', style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800, color: Em.ink)),
+            const SizedBox(height: 3),
+            Text(
+              [
+                _tr[a['type']]?[ar ? 'ar' : 'fr'] ?? a['type'],
+                _tr[a['moment']]?[ar ? 'ar' : 'fr'] ?? a['moment'],
+                if ((a['motif'] ?? '') != '') a['motif'],
+              ].join('  •  '),
+              style: const TextStyle(fontSize: 12.5, color: Em.ink3),
+            ),
+          ]),
+        ),
+        Pill(just ? t(c, 'justified') : t(c, 'unjustCap'), color: just ? Em.info : Em.danger),
+      ]),
+    );
+  }
 }
+
+// ───────────────────────── Emploi du temps ─────────────────────────
 
 class EdtTab extends StatelessWidget {
   final int id;
   const EdtTab({super.key, required this.id});
+  static const _order = ['LUN', 'MAR', 'MER', 'JEU', 'VEN', 'SAM', 'DIM'];
   @override
-  Widget build(BuildContext context) =>
-      Loader('/api/parent/enfants/$id/emploi-du-temps/', (c, d) {
+  Widget build(BuildContext context) => Loader('/api/parent/enfants/$id/emploi-du-temps/', (c, d) {
         final list = d as List;
-        if (list.isEmpty) return emptyState(c);
-        return ListView(padding: const EdgeInsets.all(12), children: [
-          for (final s in list)
-            Card(
-              child: ListTile(
-                leading: Text(s['jour'], style: const TextStyle(fontWeight: FontWeight.bold)),
-                title: Text(isAr(c) ? s['matiereAr'] : s['matiereFr']),
-                subtitle: Text('${(s['heureDebut'] as String).substring(0, 5)} - '
-                    '${(s['heureFin'] as String).substring(0, 5)}'
-                    '${s['enseignantNom'] != null ? ' • ${s['enseignantNom']}' : ''}'),
+        if (list.isEmpty) return ListView(children: [SizedBox(height: 380, child: emptyState(c, Icons.calendar_month_outlined))]);
+        final ar = isAr(c);
+        final byDay = <String, List>{};
+        for (final s in list) {
+          byDay.putIfAbsent(s['jour'], () => []).add(s);
+        }
+        final days = byDay.keys.toList()..sort((a, b) => _order.indexOf(a).compareTo(_order.indexOf(b)));
+        var n = 0;
+        return ListView(padding: listPadding, children: [
+          for (final day in days) ...[
+            SectionTitle(_tr[day]?[ar ? 'ar' : 'fr'] ?? day),
+            for (final s in byDay[day]!)
+              Reveal(
+                index: n++,
+                child: SoftCard(
+                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
+                  child: Row(children: [
+                    Column(mainAxisSize: MainAxisSize.min, children: [
+                      Text((s['heureDebut'] as String).substring(0, 5),
+                          style: const TextStyle(fontWeight: FontWeight.w800, color: Em.primary, fontSize: 15)),
+                      Container(width: 2, height: 10, margin: const EdgeInsets.symmetric(vertical: 2), color: Em.primary100),
+                      Text((s['heureFin'] as String).substring(0, 5), style: const TextStyle(color: Em.ink3, fontSize: 12.5)),
+                    ]),
+                    const SizedBox(width: 14),
+                    Container(width: 1, height: 44, color: Em.line),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(ar ? s['matiereAr'] : s['matiereFr'],
+                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Em.ink)),
+                        if (s['enseignantNom'] != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 3),
+                            child: Row(children: [
+                              const Icon(Icons.person_outline_rounded, size: 15, color: Em.ink3),
+                              const SizedBox(width: 4),
+                              Expanded(child: Text('${s['enseignantNom']}', style: const TextStyle(fontSize: 12.5, color: Em.ink3))),
+                            ]),
+                          ),
+                      ]),
+                    ),
+                  ]),
+                ),
               ),
-            ),
+          ],
         ]);
       });
 }
+
+// ───────────────────────── Paiements ─────────────────────────
 
 class PaiementsTab extends StatelessWidget {
   final int id;
@@ -405,23 +752,60 @@ class PaiementsTab extends StatelessWidget {
   Widget build(BuildContext context) => Loader('/api/parent/enfants/$id/paiements/', (c, d) {
         final s = d['solde'];
         final list = d['paiements'] as List;
-        if (s == null) return emptyState(c);
-        return ListView(padding: const EdgeInsets.all(12), children: [
-          Card(
-            color: Em.primary50,
-            child: ListTile(
-              title: Text('${t(c, 'paid')}: ${s['totalPaye']}'),
-              subtitle: Text('${t(c, 'left')}: ${s['totalRestant']}'),
+        if (s == null) return ListView(children: [SizedBox(height: 380, child: emptyState(c, Icons.payments_outlined))]);
+        final paid = numOf(s['totalPaye']) ?? 0, left = numOf(s['totalRestant']) ?? 0;
+        final total = paid + left;
+        final rate = total > 0 ? paid / total : 1.0;
+        return ListView(padding: listPadding, children: [
+          Reveal(
+            child: SoftCard(
+              gradient: Em.heroGradient,
+              padding: const EdgeInsets.all(20),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  Expanded(child: _amount(t(c, 'paid'), paid, Em.goldLight)),
+                  Container(width: 1, height: 44, color: Colors.white24),
+                  const SizedBox(width: 18),
+                  Expanded(child: _amount(t(c, 'left'), left, Colors.white)),
+                ]),
+                const SizedBox(height: 18),
+                Row(children: [
+                  Text(t(c, 'payRate'), style: TextStyle(color: Colors.white.withValues(alpha: .85), fontSize: 13)),
+                  const Spacer(),
+                  Text('${(rate * 100).round()}%', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+                ]),
+                const SizedBox(height: 8),
+                Bar(rate, color: Em.goldLight, h: 8),
+              ]),
             ),
           ),
-          for (final p in list)
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.receipt_long, color: Em.success),
-                title: Text('${p['mois']} • ${p['montant']}'),
-                subtitle: Text('${p['date']}  ${p['recuNumero']}'),
+          if (list.isNotEmpty) SectionTitle(t(c, 'receipts')),
+          for (var i = 0; i < list.length; i++)
+            Reveal(
+              index: i + 1,
+              child: SoftCard(
+                child: Row(children: [
+                  const IconBadge(Icons.receipt_long_rounded, color: Em.success),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('${list[i]['mois']}', style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800, color: Em.ink)),
+                      const SizedBox(height: 2),
+                      Text('${list[i]['date']}  •  ${list[i]['recuNumero']}',
+                          style: const TextStyle(fontSize: 12.5, color: Em.ink3)),
+                    ]),
+                  ),
+                  Text(fmt(numOf(list[i]['montant']) ?? 0),
+                      style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Em.success)),
+                ]),
               ),
             ),
         ]);
       });
+
+  Widget _amount(String label, double v, Color c) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(label, style: TextStyle(color: Colors.white.withValues(alpha: .8), fontSize: 13)),
+        const SizedBox(height: 4),
+        Text(fmt(v), style: TextStyle(color: c, fontSize: 26, fontWeight: FontWeight.w800, height: 1.1)),
+      ]);
 }
