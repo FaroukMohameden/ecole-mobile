@@ -29,6 +29,7 @@ const _s = <String, Map<String, String>>{
   'pBody': {'ar': 'المحتوى', 'fr': 'Contenu'},
   'target': {'ar': 'الفئة المستهدفة', 'fr': 'Destinataires'},
   'allSchool': {'ar': 'كل المدرسة', 'fr': "Toute l'école"},
+  'fillAll': {'ar': 'اكتب العنوان والمحتوى أولاً', 'fr': 'Renseignez le titre et le contenu'},
   'sent': {'ar': 'تم النشر وإشعار الأولياء', 'fr': 'Publié, parents notifiés'},
   'publishSub': {'ar': 'سيتلقى الأولياء إشعارًا فوريًا', 'fr': 'Les parents seront notifiés'},
   'type': {'ar': 'النوع', 'fr': 'Type'},
@@ -535,7 +536,11 @@ class _PublishTabState extends State<PublishTab> {
   }
 
   Future<void> _send() async {
-    if (_title.text.trim().isEmpty || _body.text.trim().isEmpty) return;
+    FocusScope.of(context).unfocus();
+    if (_title.text.trim().isEmpty || _body.text.trim().isEmpty) {
+      _toast(context, ts(context, 'fillAll'));
+      return;
+    }
     setState(() => _saving = true);
     try {
       await Api.post('/api/communication/actualites/', body: {
@@ -545,7 +550,16 @@ class _PublishTabState extends State<PublishTab> {
       });
       _title.clear();
       _body.clear();
-      if (mounted) _toast(context, ts(context, 'sent'));
+      if (mounted) {
+        await showDialog<void>(
+          context: context,
+          builder: (c) => AlertDialog(
+            icon: const Icon(Icons.check_circle_rounded, color: Em.success, size: 44),
+            content: Text(ts(c, 'sent'), textAlign: TextAlign.center),
+            actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('OK'))],
+          ),
+        );
+      }
     } catch (_) {
       if (mounted) _toast(context, ts(context, 'failed'));
     } finally {
