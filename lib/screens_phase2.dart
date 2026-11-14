@@ -268,8 +268,15 @@ class NotificationsScreen extends StatelessWidget {
                 child: SoftCard(
                   accent: list[i]['lue'] == true ? null : Em.accent,
                   child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    IconBadge(list[i]['type'] == 'REMARQUE' ? Icons.rate_review_rounded : Icons.campaign_rounded,
-                        color: list[i]['lue'] == true ? Em.ink3 : Em.primary),
+                    IconBadge(
+                        switch (list[i]['type']) {
+                          'REMARQUE' => Icons.rate_review_rounded,
+                          'ABSENCE' => Icons.event_busy_rounded,
+                          _ => Icons.campaign_rounded,
+                        },
+                        color: list[i]['lue'] == true
+                            ? Em.ink3
+                            : (list[i]['type'] == 'ABSENCE' ? Em.danger : Em.primary)),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
