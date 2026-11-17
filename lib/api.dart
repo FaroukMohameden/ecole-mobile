@@ -14,7 +14,36 @@ class ApiException implements Exception {
   String toString() => message;
 }
 
+/// Contenu du QR code remis aux parents à l'inscription de leur enfant :
+/// {"v":1,"server":"https://…","login":"…","password":"…"}.
+class QrAcces {
+  final String server;
+  final String login;
+  final String password;
+  QrAcces(this.server, this.login, this.password);
+
+  /// Retourne null si le texte n'est pas un QR d'accès valide.
+  static QrAcces? parse(String? raw) {
+    if (raw == null) return null;
+    try {
+      final d = jsonDecode(raw);
+      if (d is! Map || d['v'] != 1) return null;
+      final server = (d['server'] as String?)?.trim().replaceAll(RegExp(r'/+$'), '');
+      final login = d['login'] as String?;
+      final password = d['password'] as String?;
+      final uri = server == null ? null : Uri.tryParse(server);
+      if (uri == null || !(uri.scheme == 'http' || uri.scheme == 'https') || uri.host.isEmpty) return null;
+      if (login == null || login.isEmpty || password == null || password.isEmpty) return null;
+      return QrAcces(server!, login, password);
+    } catch (_) {
+      return null;
+    }
+  }
+}
+
 class Api {
+  /// Adresse du backend : celle du dernier QR code scanné, sinon [apiBase].
+  static String base = apiBase;
   static String? _access;
   static String? _refresh;
   static String? role;
@@ -24,6 +53,7 @@ class Api {
     _access = p.getString('access');
     _refresh = p.getString('refresh');
     role = p.getString('role');
+    base = p.getString('server') ?? apiBase;
   }
 
   static bool get loggedIn => _access != null;
@@ -37,9 +67,24 @@ class Api {
     role = null;
   }
 
+  /// Connexion avec le contenu d'un QR code : adopte l'adresse du backend du QR
+  /// (conservée seulement si la connexion réussit).
+  static Future<void> loginWithQr(QrAcces qr) async {
+    final ancienne = base;
+    base = qr.server;
+    try {
+      await login(qr.login, qr.password);
+    } catch (_) {
+      base = ancienne;
+      rethrow;
+    }
+    final p = await SharedPreferences.getInstance();
+    await p.setString('server', base);
+  }
+
   static Future<void> login(String email, String password) async {
     final r = await http
-        .post(Uri.parse('$apiBase/api/auth/login/'),
+        .post(Uri.parse('$base/api/auth/login/'),
             headers: {'Content-Type': 'application/json'},
             body: jsonEncode({'email': email, 'password': password}))
         .timeout(const Duration(seconds: 15));
@@ -59,7 +104,7 @@ class Api {
 
   static Future<bool> _refreshToken() async {
     if (_refresh == null) return false;
-    final r = await http.post(Uri.parse('$apiBase/api/auth/refresh/'),
+    final r = await http.post(Uri.parse('$base/api/auth/refresh/'),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({'refresh': _refresh}));
     if (r.statusCode != 200) return false;
@@ -74,7 +119,7 @@ class Api {
 
   static Future<dynamic> get(String path, {bool post = false, Object? body}) async {
     Future<http.Response> call() {
-      final uri = Uri.parse('$apiBase$path');
+      final uri = Uri.parse('$base$path');
       final h = {
         'Authorization': 'Bearer $_access',
         if (body != null) 'Content-Type': 'application/json',

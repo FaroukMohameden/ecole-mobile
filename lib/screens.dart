@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'api.dart';
 import 'main.dart';
 import 'push.dart';
+import 'scan.dart';
 import 'screens_phase2.dart';
 import 'staff.dart';
 import 'theme.dart';
@@ -111,7 +112,7 @@ Future<void> confirmLogout(BuildContext context) async {
   await Api.logout();
   if (!context.mounted) return;
   Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => const LoginScreen()), (_) => false);
+      MaterialPageRoute(builder: (_) => const ScanLoginScreen()), (_) => false);
 }
 
 // ───────────────────────── Connexion ─────────────────────────
@@ -139,7 +140,7 @@ class _LoginScreenState extends State<LoginScreen> {
       await Api.login(_email.text.trim(), _pass.text);
       Push.register();
       if (!mounted) return;
-      Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => homeForRole()));
+      Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => homeForRole()), (_) => false);
     } on ApiException {
       setState(() => _error = t(context, 'badLogin'));
     } catch (_) {
@@ -350,7 +351,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _toLogin() {
     if (!mounted) return;
-    Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const LoginScreen()));
+    Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const ScanLoginScreen()));
   }
 
   String _name(Map k, bool ar) => (ar ? k['nomCompletAr'] : k['nomCompletFr']) ?? '';

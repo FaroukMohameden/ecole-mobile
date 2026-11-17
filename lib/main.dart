@@ -3,7 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'api.dart';
 import 'push.dart';
-import 'screens.dart';
+import 'scan.dart';
 import 'staff.dart';
 import 'theme.dart';
 
@@ -35,7 +35,7 @@ class ParentsApp extends StatelessWidget {
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
-        home: Api.loggedIn ? homeForRole() : const LoginScreen(),
+        home: Api.loggedIn ? homeForRole() : const ScanLoginScreen(),
       ),
     );
   }
