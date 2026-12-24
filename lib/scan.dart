@@ -116,7 +116,7 @@ class _ScanLoginScreenState extends State<ScanLoginScreen> {
             const SizedBox(height: 12),
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
-              child: FilledButton.tonal(
+              child: FilledButton(
                 style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50)),
                 onPressed: () => Navigator.of(context)
                     .push(MaterialPageRoute(builder: (_) => const LoginScreen())),
