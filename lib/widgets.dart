@@ -6,48 +6,58 @@ import 'theme.dart';
 
 // ───────────────────────── Marque ─────────────────────────
 
-/// Pictogramme Elmedrassa : deux escaliers (livre ouvert) + soleil doré.
+/// Pictogramme Elmedrassa « Aube » : livre ouvert, soleil doré et arc doré.
+/// Même tracé que tool/make_icons.py (grille de 100 unités).
 class BrandMark extends StatelessWidget {
   final double size;
   final Color color;
   const BrandMark({super.key, this.size = 40, this.color = Colors.white});
   @override
   Widget build(BuildContext context) =>
-      CustomPaint(size: Size(size * 1.0, size * 0.86), painter: _MarkPainter(color));
+      CustomPaint(size: Size(size * 1.0, size * 0.97), painter: _MarkPainter(color));
 }
 
 class _MarkPainter extends CustomPainter {
   final Color color;
   _MarkPainter(this.color);
 
-  static const _left = [Offset(4, 26), Offset(15, 26), Offset(15, 16), Offset(11, 16), Offset(11, 12), Offset(7, 12), Offset(7, 8), Offset(4, 8)];
-  static const _right = [Offset(17, 26), Offset(28, 26), Offset(28, 8), Offset(25, 8), Offset(25, 12), Offset(21, 12), Offset(21, 16), Offset(17, 16)];
-
   @override
   void paint(Canvas canvas, Size size) {
-    // zone utile : x 4..28, y 7..26  → 24 x 19
-    final s = math.min(size.width / 24, size.height / 19);
-    final ox = (size.width - 24 * s) / 2 - 4 * s;
-    final oy = (size.height - 19 * s) / 2 - 7 * s;
-    Offset p(Offset o) => Offset(ox + o.dx * s, oy + o.dy * s);
+    // zone utile : x 18.3..81.7, y 18.2..80  → 63.4 x 61.8
+    final s = math.min(size.width / 63.4, size.height / 61.8);
+    canvas.save();
+    canvas.translate((size.width - 63.4 * s) / 2 - 18.3 * s, (size.height - 61.8 * s) / 2 - 18.2 * s);
+    canvas.scale(s);
+
+    final gold = Paint()
+      ..shader = Em.goldGradient.createShader(const Rect.fromLTRB(22, 19, 78, 48));
+    canvas.drawArc(
+        Rect.fromCircle(center: const Offset(50, 47), radius: 28),
+        math.pi,
+        math.pi,
+        false,
+        gold
+          ..style = PaintingStyle.stroke
+          ..strokeCap = StrokeCap.round
+          ..strokeWidth = 1.6);
+    canvas.drawCircle(const Offset(50, 38), 10, gold..style = PaintingStyle.fill);
+
+    final left = Path()
+      ..moveTo(49.3, 80)
+      ..cubicTo(40.3, 71, 28.3, 70, 18.3, 74)
+      ..lineTo(18.3, 48)
+      ..cubicTo(28.3, 44, 40.3, 45, 49.3, 54)
+      ..close();
+    final right = Path()
+      ..moveTo(50.7, 80)
+      ..cubicTo(59.7, 71, 71.7, 70, 81.7, 74)
+      ..lineTo(81.7, 48)
+      ..cubicTo(71.7, 44, 59.7, 45, 50.7, 54)
+      ..close();
     final fill = Paint()..color = color;
-    final round = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeJoin = StrokeJoin.round
-      ..strokeWidth = s * 1.1;
-    for (final poly in [_left, _right]) {
-      final path = Path()..addPolygon([for (final o in poly) p(o)], true);
-      canvas.drawPath(path, fill);
-      canvas.drawPath(path, round);
-    }
-    final c = p(const Offset(16, 10.6));
-    final r = 3.6 * s;
-    canvas.drawCircle(
-        c,
-        r,
-        Paint()
-          ..shader = Em.goldGradient.createShader(Rect.fromCircle(center: c, radius: r)));
+    canvas.drawPath(left, fill);
+    canvas.drawPath(right, fill);
+    canvas.restore();
   }
 
   @override

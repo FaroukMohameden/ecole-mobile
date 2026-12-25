@@ -60,9 +60,7 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
-  assets:
-    - assets/brand/
-
+  # assets/brand/ ne sert qu'à générer l'icône et le splash : inutile de l'embarquer dans l'app.
   fonts:
     - family: Tajawal
       fonts:

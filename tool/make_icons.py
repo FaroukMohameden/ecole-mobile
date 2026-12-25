@@ -1,13 +1,15 @@
 """Génère l'identité visuelle Elmedrassa (icône launcher, splash).
 
-Usage : python tool/make_icons.py   (nécessite Pillow)
-Marque : deux escaliers blancs (livre ouvert / vallée du savoir) et un soleil doré
-qui se lève entre eux, sur un fond vert oasis en dégradé avec une étoile à 8 branches.
+Usage : py -3.13 tool/make_icons.py   (nécessite Pillow)
+Marque « Aube » : un livre ouvert aux pages courbes, un soleil doré qui se lève
+au creux des pages et un fin arc doré au-dessus, sur un fond vert oasis en dégradé
+avec une étoile à 8 branches très discrète.
+Le même tracé est repris dans l'app par BrandMark (lib/widgets.dart).
 """
 import math
 import os
 
-from PIL import Image, ImageChops, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 
 OUT = os.path.join(os.path.dirname(__file__), "..", "assets", "brand")
 os.makedirs(OUT, exist_ok=True)
@@ -20,75 +22,97 @@ GREEN_LIGHT = (31, 150, 120)
 GREEN_DARK = (6, 54, 43)
 GOLD_LIGHT = (246, 200, 112)
 GOLD = (214, 150, 52)
+WHITE = (255, 255, 255, 255)
+PAGE_SHADE = (236, 244, 240, 255)   # page de droite, à peine ombrée
 
-LEFT = [(4, 26), (15, 26), (15, 16), (11, 16), (11, 12), (7, 12), (7, 8), (4, 8)]
-RIGHT = [(17, 26), (28, 26), (28, 8), (25, 8), (25, 12), (21, 12), (21, 16), (17, 16)]
-SUN = (16, 10.6, 3.6)  # cx, cy, r (unités de la grille)
-CENTER = (16, 16.8)
+# Tracé sur une grille de 100 unités (zone utile : x 18..82, y 18..80).
+# Page gauche : M50 80 C41 71 29 70 19 74 L19 48 C29 44 41 45 50 54 Z ; la droite est son miroir.
+PAGE = [((50, 80), (41, 71), (29, 70), (19, 74)), ((19, 48), (29, 44), (41, 45), (50, 54))]
+SPINE_GAP = 0.7            # demi-écart entre les deux pages
+SUN = (50, 38, 10)         # cx, cy, r
+ARC = (50, 47, 28, 1.6)    # cx, cy, r, épaisseur
+CENTER = (50, 49.5)
 
 
-def tr(pts, scale, dy=0):
-    cx, cy = CENTER
-    return [(N / 2 + (x - cx) * scale * K, N / 2 + (y - cy) * scale * K + dy * K) for x, y in pts]
+def bezier(p0, p1, p2, p3, n=48):
+    pts = []
+    for i in range(n + 1):
+        t = i / n
+        a, b, c, d = (1 - t) ** 3, 3 * (1 - t) ** 2 * t, 3 * (1 - t) * t * t, t ** 3
+        pts.append((a * p0[0] + b * p1[0] + c * p2[0] + d * p3[0], a * p0[1] + b * p1[1] + c * p2[1] + d * p3[1]))
+    return pts
 
 
-def gradient(c1, c2, size, diagonal=True):
+def page(mirror):
+    pts = [q for seg in PAGE for q in bezier(*seg)]
+    if mirror:
+        return [(100 - x + SPINE_GAP, y) for x, y in pts]
+    return [(x - SPINE_GAP, y) for x, y in pts]
+
+
+def gradient(c1, c2, size):
     img = Image.new("RGB", (size, size))
     px = img.load()
     for y in range(size):
         for x in range(size):
-            t = ((x + y) / (2 * size)) if diagonal else y / size
+            t = (x + y) / (2 * size)
             px[x, y] = tuple(int(c1[i] + (c2[i] - c1[i]) * t) for i in range(3))
     return img
 
 
 def star_pattern(alpha=22):
-    """Étoile à 8 branches répétée, très discrète."""
+    """Étoile à 8 branches (deux carrés croisés) et cercle, très discrets."""
     layer = Image.new("RGBA", (N, N), (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
     cx = cy = N / 2
     for r_mul, a in ((0.47, alpha), (0.33, alpha + 4)):
         r = N * r_mul
-        for rot in (math.pi / 4, math.pi / 2 - math.pi / 4 + math.pi / 4):
-            pts = [
-                (cx + r * math.cos(rot + i * math.pi / 2 + k), cy + r * math.sin(rot + i * math.pi / 2 + k))
-                for i in range(4)
-                for k in (0,)
-            ]
+        for rot in (math.pi / 4, math.pi / 2):
+            pts = [(cx + r * math.cos(rot + i * math.pi / 2), cy + r * math.sin(rot + i * math.pi / 2)) for i in range(4)]
             d.polygon(pts, outline=(255, 255, 255, a), width=K * 3)
     d.ellipse([cx - N * 0.49, cy - N * 0.49, cx + N * 0.49, cy + N * 0.49], outline=(255, 255, 255, alpha), width=K * 3)
     return layer
 
 
-def glyph(scale, color_fn, sun=True, shadow=True):
-    """Calque RGBA du pictogramme. color_fn -> (stairs_rgba, sun_rgba | gradient)."""
+def glyph(scale, mono=False, shadow=True):
+    """Calque RGBA du pictogramme ; scale = pixels finaux par unité de grille."""
+    k = scale * K
+
+    def tr(x, y):
+        return (N / 2 + (x - CENTER[0]) * k, N / 2 + (y - CENTER[1]) * k)
+
     layer = Image.new("RGBA", (N, N), (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
-    stairs, sun_fill = color_fn
-    mask = Image.new("L", (N, N), 0)
-    md = ImageDraw.Draw(mask)
-    for poly in (LEFT, RIGHT):
-        md.polygon(tr(poly, scale), fill=255)
-    # arrondi : flou puis seuil
-    mask = mask.filter(ImageFilter.GaussianBlur(N * 0.014)).point(lambda v: 255 if v > 128 else 0)
-    mask = mask.filter(ImageFilter.GaussianBlur(K * 1.2))
-    layer.paste(Image.new("RGBA", (N, N), stairs), (0, 0), mask)
-    if sun:
-        cx, cy, r = SUN
-        (px, py), = tr([(cx, cy)], scale)
-        rr = r * scale * K
-        if isinstance(sun_fill, tuple):
-            d.ellipse([px - rr, py - rr, px + rr, py + rr], fill=sun_fill)
-        else:  # dégradé doré
-            mask = Image.new("L", (N, N), 0)
-            ImageDraw.Draw(mask).ellipse([px - rr, py - rr, px + rr, py + rr], fill=255)
-            g = gradient(GOLD_LIGHT, GOLD, N, diagonal=True).convert("RGBA")
-            layer.paste(g, (0, 0), mask)
+
+    # soleil et arc (dorés, ou blancs en monochrome)
+    gold_mask = Image.new("L", (N, N), 0)
+    gd = ImageDraw.Draw(gold_mask)
+    cx, cy, r = SUN
+    (px, py), rr = tr(cx, cy), r * k
+    gd.ellipse([px - rr, py - rr, px + rr, py + rr], fill=255)
+    ax, ay, ar, aw = ARC
+    (qx, qy), qr, qw = tr(ax, ay), ar * k, aw * k
+    gd.arc([qx - qr - qw / 2, qy - qr - qw / 2, qx + qr + qw / 2, qy + qr + qw / 2], 180, 360, fill=255, width=round(qw))
+    for ex in (qx - qr, qx + qr):   # extrémités arrondies
+        gd.ellipse([ex - qw / 2, qy - qw / 2, ex + qw / 2, qy + qw / 2], fill=255)
+    if mono:
+        layer.paste(Image.new("RGBA", (N, N), WHITE), (0, 0), gold_mask)
+    else:
+        box = [round(v) for v in (qx - qr - qw, qy - qr - qw, qx + qr + qw, qy + qw)]
+        side = max(box[2] - box[0], box[3] - box[1])
+        g = gradient(GOLD_LIGHT, GOLD, side).convert("RGBA")
+        gold = Image.new("RGBA", (N, N), GOLD + (255,))
+        gold.paste(g, (box[0], box[1]))
+        layer.paste(gold, (0, 0), gold_mask)
+
+    # pages du livre
+    d.polygon([tr(x, y) for x, y in page(False)], fill=WHITE)
+    d.polygon([tr(x, y) for x, y in page(True)], fill=WHITE if mono else PAGE_SHADE)
+
     if shadow:
         a = layer.split()[3]
         sh = Image.new("RGBA", (N, N), (0, 0, 0, 0))
-        black = Image.new("RGBA", (N, N), (0, 0, 0, 90))
-        sh.paste(black, (0, int(N * 0.012)), a)
+        sh.paste(Image.new("RGBA", (N, N), (0, 0, 0, 80)), (0, int(N * 0.01)), a)
         sh = sh.filter(ImageFilter.GaussianBlur(N * 0.012))
         sh.alpha_composite(layer)
         layer = sh
@@ -99,32 +123,36 @@ def down(img):
     return img.resize((S, S), Image.LANCZOS)
 
 
-WHITE = (255, 255, 255, 255)
+def save(img, name):
+    img.save(os.path.join(OUT, name), optimize=True)
+
 
 # 1) fond dégradé + motif (adaptive background)
 bg = gradient(GREEN_LIGHT, GREEN_DARK, N).convert("RGBA")
 bg.alpha_composite(star_pattern())
-# halo doux derrière le pictogramme
 halo = Image.new("RGBA", (N, N), (0, 0, 0, 0))
-ImageDraw.Draw(halo).ellipse([N * 0.2, N * 0.2, N * 0.8, N * 0.8], fill=(255, 255, 255, 38))
+ImageDraw.Draw(halo).ellipse([N * 0.2, N * 0.2, N * 0.8, N * 0.8], fill=GREEN_LIGHT + (70,))
 halo = halo.filter(ImageFilter.GaussianBlur(N * 0.09))
 bg.alpha_composite(halo)
-down(bg).convert("RGB").save(os.path.join(OUT, "icon_bg.png"))
+save(down(bg).convert("RGB"), "icon_bg.png")
 
-# 2) premier plan adaptatif (zone sûre : le pictogramme occupe ~52 % de la largeur)
-fg = glyph(21.5, (WHITE, "gradient"))
-down(fg).save(os.path.join(OUT, "icon_fg.png"))
+# 2) premier plan adaptatif. flutter_launcher_icons ajoute un inset de 16 % : à cette échelle
+#    le pictogramme occupe ~59 % de l'icône visible et reste dans la zone sûre (cercle de 66 dp).
+FG_SCALE = 9.6
+save(down(glyph(FG_SCALE)), "icon_fg.png")
 
-# 3) icône complète (iOS / anciens Android)
+# 3) icône complète (Android < 8) : carré arrondi à coins transparents
 full = bg.copy()
-full.alpha_composite(glyph(24, (WHITE, "gradient")))
-down(full).convert("RGB").save(os.path.join(OUT, "icon.png"))
+full.alpha_composite(glyph(9.8))
+corners = Image.new("L", (N, N), 0)
+ImageDraw.Draw(corners).rounded_rectangle([0, 0, N - 1, N - 1], radius=N * 0.22, fill=255)
+full.putalpha(corners)
+save(down(full), "icon.png")
 
 # 4) monochrome (icônes thématiques Android 13)
-mono = glyph(21.5, (WHITE, WHITE), shadow=False)
-down(mono).save(os.path.join(OUT, "icon_mono.png"))
+save(down(glyph(FG_SCALE, mono=True, shadow=False)), "icon_mono.png")
 
-# 5) logo splash (sans fond, blanc + soleil doré)
-down(glyph(23, (WHITE, "gradient"), shadow=False)).save(os.path.join(OUT, "splash_logo.png"))
+# 5) logo splash (sans fond, blanc + or)
+save(down(glyph(8.6, shadow=False)), "splash_logo.png")
 
 print("ok", sorted(os.listdir(OUT)))
