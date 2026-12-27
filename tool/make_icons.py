@@ -9,10 +9,14 @@ Le même tracé est repris dans l'app par BrandMark (lib/widgets.dart).
 import math
 import os
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-OUT = os.path.join(os.path.dirname(__file__), "..", "assets", "brand")
+ROOT = os.path.join(os.path.dirname(__file__), "..")
+OUT = os.path.join(ROOT, "assets", "brand")
+STORE = os.path.join(ROOT, "store")          # visuels de la fiche Play Store
+FONTS = os.path.join(ROOT, "assets", "fonts")
 os.makedirs(OUT, exist_ok=True)
+os.makedirs(STORE, exist_ok=True)
 
 S = 1024          # taille finale
 K = 3             # sur-échantillonnage
@@ -155,4 +159,41 @@ save(down(glyph(FG_SCALE, mono=True, shadow=False)), "icon_mono.png")
 # 5) logo splash (sans fond, blanc + or)
 save(down(glyph(8.6, shadow=False)), "splash_logo.png")
 
-print("ok", sorted(os.listdir(OUT)))
+# 6) icône Play Store : 512 x 512, carré plein (Google applique son propre masque arrondi)
+store_icon = bg.copy()
+store_icon.alpha_composite(glyph(9.8))
+store_icon.resize((512, 512), Image.LANCZOS).convert("RGB").save(os.path.join(STORE, "icone-512.png"), optimize=True)
+
+# 7) bannière Play Store (feature graphic) : 1024 x 500, sans transparence
+BW, BH = 1024, 500
+small = Image.new("RGB", (BW // 4, BH // 4))
+spx = small.load()
+for y in range(small.height):
+    for x in range(small.width):
+        t = (x / small.width + y / small.height) / 2
+        spx[x, y] = tuple(int(GREEN_LIGHT[i] + (GREEN_DARK[i] - GREEN_LIGHT[i]) * t) for i in range(3))
+banner = small.resize((BW, BH), Image.BICUBIC).convert("RGBA")
+GX, GY = 262, 250                       # centre du pictogramme
+# motif et halo centrés sur le pictogramme, rognés par les bords
+deco = Image.new("RGBA", (N, N), (0, 0, 0, 0))
+ImageDraw.Draw(deco).ellipse([N * 0.26, N * 0.26, N * 0.74, N * 0.74], fill=GREEN_LIGHT + (80,))
+deco = deco.filter(ImageFilter.GaussianBlur(N * 0.06))
+deco.alpha_composite(star_pattern(alpha=26))
+deco = deco.resize((760, 760), Image.LANCZOS)
+banner.alpha_composite(deco, (GX - 380, GY - 380))
+mark = down(glyph(4.9))
+banner.alpha_composite(mark.crop((512 - GX, 512 - GY, 512 - GX + BW, 512 - GY + BH)))
+# Nom de l'app. Pillow est installé sans moteur de mise en forme arabe (raqm) : le mot « المدرسة »
+# est donc écrit avec ses formes de présentation déjà liées, dans l'ordre visuel (gauche → droite).
+# (les lettres isolées, alif et ra, gardent leur code de base : la police n'a pas leur forme de présentation)
+AR_NAME = "\ufe94\ufeb3\u0631\ufeaa\ufee4\ufedf\u0627"
+d = ImageDraw.Draw(banner)
+f_ar = ImageFont.truetype(os.path.join(FONTS, "Tajawal-ExtraBold.ttf"), 124)
+f_fr = ImageFont.truetype(os.path.join(FONTS, "Tajawal-Medium.ttf"), 46)
+TX = 700                                # axe du bloc de texte
+d.text((TX, 222), AR_NAME, font=f_ar, fill=WHITE, anchor="mm")
+d.line([(TX - 40, 318), (TX + 40, 318)], fill=GOLD_LIGHT + (255,), width=3)
+d.text((TX, 362), "Elmedrassa", font=f_fr, fill=GOLD_LIGHT + (255,), anchor="mm")
+banner.convert("RGB").save(os.path.join(STORE, "banniere-1024x500.png"), optimize=True)
+
+print("ok", sorted(os.listdir(OUT)), sorted(f for f in os.listdir(STORE) if f.endswith(".png")))
